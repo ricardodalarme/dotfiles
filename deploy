@@ -1,6 +1,7 @@
 #!/bin/bash
-# Installs the dotfiles: tools (Brewfile), symlinks, and the ~/.zshrc hook.
-# Safe to re-run. Existing files are backed up, never silently overwritten.
+# Installs the dotfiles: tools (Brewfile), symlinks, macOS settings, and the
+# ~/.zshrc hook. Safe to re-run. Existing files are backed up, never silently
+# overwritten.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -56,7 +57,12 @@ link tigrc "$HOME/.tigrc"
 link starship.toml "$HOME/.config/starship.toml"
 link ghostty/config "$HOME/.config/ghostty/config"
 
-# 4. ~/.zshrc and ~/.zprofile are small hooks that source the repo, so tools
+# 4. macOS settings (Finder, Dock, keyboard, screenshots). See macos/defaults.sh.
+if [[ "$(uname -s)" == Darwin ]] && confirm "Apply the macOS settings?"; then
+	bash "$DOTFILES/macos/defaults.sh"
+fi
+
+# 5. ~/.zshrc and ~/.zprofile are small hooks that source the repo, so tools
 #    that append to them (installers, completions…) don't dirty the repo.
 add_hook() {
 	local file="$1" line="$2" target="$3"
@@ -74,7 +80,7 @@ add_hook() {
 add_hook "$HOME/.zshrc" "source \"$DOTFILES/zsh/zshrc.zsh\"" "$DOTFILES/zsh/zshrc.zsh"
 add_hook "$HOME/.zprofile" "source \"$DOTFILES/profile.sh\"" "$DOTFILES/profile.sh"
 
-# 5. Machine-specific git identity
+# 6. Machine-specific git identity
 if [[ ! -f "$HOME/.gitconfig.local" ]]; then
 	read -r -p "Git name: " git_name
 	read -r -p "Git email: " git_email
